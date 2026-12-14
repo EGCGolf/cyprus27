@@ -1,0 +1,68 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { emptyRaw, isTabName, type RawTour } from "./sheet-schema";
+import {
+  appendToTab,
+  passcodeConfigured,
+  passcodeMatches,
+  readAllTabs,
+  writeTab,
+} from "./sheets.server";
+
+export type TourPayload = { ok: boolean; raw: RawTour; error: string };
+
+export const getTourData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<TourPayload> => {
+    try {
+      return { ok: true, raw: await readAllTabs(), error: "" };
+    } catch (error) {
+      console.error(error);
+      return { ok: false, raw: emptyRaw(), error: "Live data is unavailable right now." };
+    }
+  },
+);
+
+const rowsSchema = z.array(z.array(z.string().max(4000)).max(20)).max(600);
+const writeSchema = z.object({
+  passcode: z.string().min(1).max(200),
+  tab: z.string().refine(isTabName, "Unknown tab"),
+  rows: rowsSchema,
+});
+
+export type AdminResult = { ok: boolean; error: string };
+
+export const checkPasscode = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ passcode: z.string().max(200) }).parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!passcodeConfigured()) return { ok: false, error: "No organiser passcode has been set yet." };
+    if (!passcodeMatches(data.passcode)) return { ok: false, error: "Wrong passcode." };
+    return { ok: true, error: "" };
+  });
+
+export const saveTabRows = createServerFn({ method: "POST" })
+  .inputValidator((d) => writeSchema.parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!passcodeMatches(data.passcode)) return { ok: false, error: "Wrong passcode." };
+    if (!isTabName(data.tab)) return { ok: false, error: "Unknown tab." };
+    try {
+      await writeTab(data.tab, data.rows);
+      return { ok: true, error: "" };
+    } catch (error) {
+      console.error(error);
+      return { ok: false, error: "The spreadsheet could not be updated. Try again." };
+    }
+  });
+
+export const appendTabRows = createServerFn({ method: "POST" })
+  .inputValidator((d) => writeSchema.parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!passcodeMatches(data.passcode)) return { ok: false, error: "Wrong passcode." };
+    if (!isTabName(data.tab)) return { ok: false, error: "Unknown tab." };
+    try {
+      await appendToTab(data.tab, data.rows);
+      return { ok: true, error: "" };
+    } catch (error) {
+      console.error(error);
+      return { ok: false, error: "The spreadsheet could not be updated. Try again." };
+    }
+  });

@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as FlightsRouteImport } from './routes/flights'
+import { Route as HotelRouteImport } from './routes/hotel'
+import { Route as LeaderboardRouteImport } from './routes/leaderboard'
+import { Route as MeRouteImport } from './routes/me'
+import { Route as PairingsRouteImport } from './routes/pairings'
+import { Route as RyderCupRouteImport } from './routes/ryder-cup'
+import { Route as TransportRouteImport } from './routes/transport'
+import { Route as PlayersNameRouteImport } from './routes/players.$name'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FlightsRoute = FlightsRouteImport.update({
+  id: '/flights',
+  path: '/flights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HotelRoute = HotelRouteImport.update({
+  id: '/hotel',
+  path: '/hotel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaderboardRoute = LeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeRoute = MeRouteImport.update({
+  id: '/me',
+  path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PairingsRoute = PairingsRouteImport.update({
+  id: '/pairings',
+  path: '/pairings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RyderCupRoute = RyderCupRouteImport.update({
+  id: '/ryder-cup',
+  path: '/ryder-cup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransportRoute = TransportRouteImport.update({
+  id: '/transport',
+  path: '/transport',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayersNameRoute = PlayersNameRouteImport.update({
+  id: '/players/$name',
+  path: '/players/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/flights': typeof FlightsRoute
+  '/hotel': typeof HotelRoute
+  '/leaderboard': typeof LeaderboardRoute
+  '/me': typeof MeRoute
+  '/pairings': typeof PairingsRoute
+  '/ryder-cup': typeof RyderCupRoute
+  '/transport': typeof TransportRoute
+  '/players/$name': typeof PlayersNameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/flights': typeof FlightsRoute
+  '/hotel': typeof HotelRoute
+  '/leaderboard': typeof LeaderboardRoute
+  '/me': typeof MeRoute
+  '/pairings': typeof PairingsRoute
+  '/ryder-cup': typeof RyderCupRoute
+  '/transport': typeof TransportRoute
+  '/players/$name': typeof PlayersNameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/flights': typeof FlightsRoute
+  '/hotel': typeof HotelRoute
+  '/leaderboard': typeof LeaderboardRoute
+  '/me': typeof MeRoute
+  '/pairings': typeof PairingsRoute
+  '/ryder-cup': typeof RyderCupRoute
+  '/transport': typeof TransportRoute
+  '/players/$name': typeof PlayersNameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/flights'
+    | '/hotel'
+    | '/leaderboard'
+    | '/me'
+    | '/pairings'
+    | '/ryder-cup'
+    | '/transport'
+    | '/players/$name'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/flights'
+    | '/hotel'
+    | '/leaderboard'
+    | '/me'
+    | '/pairings'
+    | '/ryder-cup'
+    | '/transport'
+    | '/players/$name'
+  id:
+    | '__root__'
+    | '/'
+    | '/flights'
+    | '/hotel'
+    | '/leaderboard'
+    | '/me'
+    | '/pairings'
+    | '/ryder-cup'
+    | '/transport'
+    | '/players/$name'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  FlightsRoute: typeof FlightsRoute
+  HotelRoute: typeof HotelRoute
+  LeaderboardRoute: typeof LeaderboardRoute
+  MeRoute: typeof MeRoute
+  PairingsRoute: typeof PairingsRoute
+  RyderCupRoute: typeof RyderCupRoute
+  TransportRoute: typeof TransportRoute
+  PlayersNameRoute: typeof PlayersNameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/flights': {
+      id: '/flights'
+      path: '/flights'
+      fullPath: '/flights'
+      preLoaderRoute: typeof FlightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hotel': {
+      id: '/hotel'
+      path: '/hotel'
+      fullPath: '/hotel'
+      preLoaderRoute: typeof HotelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leaderboard': {
+      id: '/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof LeaderboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me': {
+      id: '/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pairings': {
+      id: '/pairings'
+      path: '/pairings'
+      fullPath: '/pairings'
+      preLoaderRoute: typeof PairingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ryder-cup': {
+      id: '/ryder-cup'
+      path: '/ryder-cup'
+      fullPath: '/ryder-cup'
+      preLoaderRoute: typeof RyderCupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transport': {
+      id: '/transport'
+      path: '/transport'
+      fullPath: '/transport'
+      preLoaderRoute: typeof TransportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/players/$name': {
+      id: '/players/$name'
+      path: '/players/$name'
+      fullPath: '/players/$name'
+      preLoaderRoute: typeof PlayersNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  FlightsRoute: FlightsRoute,
+  HotelRoute: HotelRoute,
+  LeaderboardRoute: LeaderboardRoute,
+  MeRoute: MeRoute,
+  PairingsRoute: PairingsRoute,
+  RyderCupRoute: RyderCupRoute,
+  TransportRoute: TransportRoute,
+  PlayersNameRoute: PlayersNameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

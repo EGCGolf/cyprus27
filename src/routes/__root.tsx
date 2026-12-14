@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -8,10 +8,21 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useMemo, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Shell } from "@/components/tour/shell";
+import { TourContext } from "@/components/tour/tour-context";
+import { Toaster } from "@/components/ui/sonner";
+import { buildTour } from "@/lib/tour-compute";
+import { getTourData } from "@/lib/tour.functions";
+import { TOUR_QUERY_KEY } from "@/lib/tour-queries";
+
+const SITE_TITLE = "Cyprus Golf Tour";
+const SITE_DESCRIPTION =
+  "Live scores, the Highgate v Lodge team match, pairings, flights and photos for the Cyprus 2027 golf trip.";
 
 function NotFoundComponent() {
   return (
@@ -74,28 +85,34 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Every page reads the spreadsheet once here; the browser then re-checks it every minute.
+  loader: () => getTourData(),
+  staleTime: Infinity,
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
+            { property: "og:title", content: SITE_TITLE },
+      { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -123,8 +140,42 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <TourProvider />
     </QueryClientProvider>
+  );
+}
+
+function TourProvider() {
+  const initial = Route.useLoaderData();
+  const fetchTour = useServerFn(getTourData);
+  const { data } = useQuery({
+    queryKey: TOUR_QUERY_KEY,
+    queryFn: async () => {
+      const next = await fetchTour();
+      // Keep showing the last good copy if the spreadsheet cannot be read for a moment.
+      if (!next.ok) throw new Error(next.error);
+      return next;
+    },
+    initialData: initial,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: 1,
+  });
+  const tour = useMemo(() => buildTour(data.raw), [data]);
+
+  return (
+    <TourContext.Provider value={tour}>
+      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      {data.ok ? (
+        <Shell>
+          <Outlet />
+        </Shell>
+      ) : (
+        <Shell banner={data.error}>
+          <Outlet />
+        </Shell>
+      )}
+      <Toaster position="top-center" richColors />
+    </TourContext.Provider>
   );
 }
