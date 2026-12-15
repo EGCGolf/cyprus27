@@ -479,6 +479,7 @@ export function buildTour(raw: RawTour) {
   };
 
   return {
+    raw,
     settings,
     tourName: setting("tour_name", "Cyprus Golf Tour"),
     tagline: setting("tagline", ""),

@@ -10,13 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuctionRouteImport } from './routes/auction'
+import { Route as AwardsRouteImport } from './routes/awards'
+import { Route as BombersRouteImport } from './routes/bombers'
+import { Route as FinesRouteImport } from './routes/fines'
 import { Route as FlightsRouteImport } from './routes/flights'
+import { Route as FormatRouteImport } from './routes/format'
+import { Route as HighlightsRouteImport } from './routes/highlights'
 import { Route as HotelRouteImport } from './routes/hotel'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as MeRouteImport } from './routes/me'
+import { Route as MediaRouteImport } from './routes/media'
+import { Route as NearestPinRouteImport } from './routes/nearest-pin'
 import { Route as PairingsRouteImport } from './routes/pairings'
 import { Route as RyderCupRouteImport } from './routes/ryder-cup'
+import { Route as StatsRouteImport } from './routes/stats'
 import { Route as TransportRouteImport } from './routes/transport'
+import { Route as CoursesIndexRouteImport } from './routes/courses.index'
+import { Route as CoursesRoundRouteImport } from './routes/courses.$round'
 import { Route as PlayersNameRouteImport } from './routes/players.$name'
 
 const IndexRoute = IndexRouteImport.update({
@@ -24,9 +35,39 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuctionRoute = AuctionRouteImport.update({
+  id: '/auction',
+  path: '/auction',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AwardsRoute = AwardsRouteImport.update({
+  id: '/awards',
+  path: '/awards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BombersRoute = BombersRouteImport.update({
+  id: '/bombers',
+  path: '/bombers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinesRoute = FinesRouteImport.update({
+  id: '/fines',
+  path: '/fines',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FlightsRoute = FlightsRouteImport.update({
   id: '/flights',
   path: '/flights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FormatRoute = FormatRouteImport.update({
+  id: '/format',
+  path: '/format',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HighlightsRoute = HighlightsRouteImport.update({
+  id: '/highlights',
+  path: '/highlights',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HotelRoute = HotelRouteImport.update({
@@ -44,6 +85,16 @@ const MeRoute = MeRouteImport.update({
   path: '/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaRoute = MediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NearestPinRoute = NearestPinRouteImport.update({
+  id: '/nearest-pin',
+  path: '/nearest-pin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PairingsRoute = PairingsRouteImport.update({
   id: '/pairings',
   path: '/pairings',
@@ -54,9 +105,24 @@ const RyderCupRoute = RyderCupRouteImport.update({
   path: '/ryder-cup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatsRoute = StatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TransportRoute = TransportRouteImport.update({
   id: '/transport',
   path: '/transport',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesIndexRoute = CoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesRoundRoute = CoursesRoundRouteImport.update({
+  id: '/courses/$round',
+  path: '/courses/$round',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayersNameRoute = PlayersNameRouteImport.update({
@@ -67,84 +133,161 @@ const PlayersNameRoute = PlayersNameRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auction': typeof AuctionRoute
+  '/awards': typeof AwardsRoute
+  '/bombers': typeof BombersRoute
+  '/fines': typeof FinesRoute
   '/flights': typeof FlightsRoute
+  '/format': typeof FormatRoute
+  '/highlights': typeof HighlightsRoute
   '/hotel': typeof HotelRoute
   '/leaderboard': typeof LeaderboardRoute
   '/me': typeof MeRoute
+  '/media': typeof MediaRoute
+  '/nearest-pin': typeof NearestPinRoute
   '/pairings': typeof PairingsRoute
   '/ryder-cup': typeof RyderCupRoute
+  '/stats': typeof StatsRoute
   '/transport': typeof TransportRoute
+  '/courses/$round': typeof CoursesRoundRoute
   '/players/$name': typeof PlayersNameRoute
+  '/courses/': typeof CoursesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auction': typeof AuctionRoute
+  '/awards': typeof AwardsRoute
+  '/bombers': typeof BombersRoute
+  '/fines': typeof FinesRoute
   '/flights': typeof FlightsRoute
+  '/format': typeof FormatRoute
+  '/highlights': typeof HighlightsRoute
   '/hotel': typeof HotelRoute
   '/leaderboard': typeof LeaderboardRoute
   '/me': typeof MeRoute
+  '/media': typeof MediaRoute
+  '/nearest-pin': typeof NearestPinRoute
   '/pairings': typeof PairingsRoute
   '/ryder-cup': typeof RyderCupRoute
+  '/stats': typeof StatsRoute
   '/transport': typeof TransportRoute
+  '/courses/$round': typeof CoursesRoundRoute
   '/players/$name': typeof PlayersNameRoute
+  '/courses': typeof CoursesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auction': typeof AuctionRoute
+  '/awards': typeof AwardsRoute
+  '/bombers': typeof BombersRoute
+  '/fines': typeof FinesRoute
   '/flights': typeof FlightsRoute
+  '/format': typeof FormatRoute
+  '/highlights': typeof HighlightsRoute
   '/hotel': typeof HotelRoute
   '/leaderboard': typeof LeaderboardRoute
   '/me': typeof MeRoute
+  '/media': typeof MediaRoute
+  '/nearest-pin': typeof NearestPinRoute
   '/pairings': typeof PairingsRoute
   '/ryder-cup': typeof RyderCupRoute
+  '/stats': typeof StatsRoute
   '/transport': typeof TransportRoute
+  '/courses/$round': typeof CoursesRoundRoute
   '/players/$name': typeof PlayersNameRoute
+  '/courses/': typeof CoursesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auction'
+    | '/awards'
+    | '/bombers'
+    | '/fines'
     | '/flights'
+    | '/format'
+    | '/highlights'
     | '/hotel'
     | '/leaderboard'
     | '/me'
+    | '/media'
+    | '/nearest-pin'
     | '/pairings'
     | '/ryder-cup'
+    | '/stats'
     | '/transport'
+    | '/courses/$round'
     | '/players/$name'
+    | '/courses/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auction'
+    | '/awards'
+    | '/bombers'
+    | '/fines'
     | '/flights'
+    | '/format'
+    | '/highlights'
     | '/hotel'
     | '/leaderboard'
     | '/me'
+    | '/media'
+    | '/nearest-pin'
     | '/pairings'
     | '/ryder-cup'
+    | '/stats'
     | '/transport'
+    | '/courses/$round'
     | '/players/$name'
+    | '/courses'
   id:
     | '__root__'
     | '/'
+    | '/auction'
+    | '/awards'
+    | '/bombers'
+    | '/fines'
     | '/flights'
+    | '/format'
+    | '/highlights'
     | '/hotel'
     | '/leaderboard'
     | '/me'
+    | '/media'
+    | '/nearest-pin'
     | '/pairings'
     | '/ryder-cup'
+    | '/stats'
     | '/transport'
+    | '/courses/$round'
     | '/players/$name'
+    | '/courses/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuctionRoute: typeof AuctionRoute
+  AwardsRoute: typeof AwardsRoute
+  BombersRoute: typeof BombersRoute
+  FinesRoute: typeof FinesRoute
   FlightsRoute: typeof FlightsRoute
+  FormatRoute: typeof FormatRoute
+  HighlightsRoute: typeof HighlightsRoute
   HotelRoute: typeof HotelRoute
   LeaderboardRoute: typeof LeaderboardRoute
   MeRoute: typeof MeRoute
+  MediaRoute: typeof MediaRoute
+  NearestPinRoute: typeof NearestPinRoute
   PairingsRoute: typeof PairingsRoute
   RyderCupRoute: typeof RyderCupRoute
+  StatsRoute: typeof StatsRoute
   TransportRoute: typeof TransportRoute
+  CoursesRoundRoute: typeof CoursesRoundRoute
   PlayersNameRoute: typeof PlayersNameRoute
+  CoursesIndexRoute: typeof CoursesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -156,11 +299,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auction': {
+      id: '/auction'
+      path: '/auction'
+      fullPath: '/auction'
+      preLoaderRoute: typeof AuctionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/awards': {
+      id: '/awards'
+      path: '/awards'
+      fullPath: '/awards'
+      preLoaderRoute: typeof AwardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bombers': {
+      id: '/bombers'
+      path: '/bombers'
+      fullPath: '/bombers'
+      preLoaderRoute: typeof BombersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fines': {
+      id: '/fines'
+      path: '/fines'
+      fullPath: '/fines'
+      preLoaderRoute: typeof FinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/flights': {
       id: '/flights'
       path: '/flights'
       fullPath: '/flights'
       preLoaderRoute: typeof FlightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/format': {
+      id: '/format'
+      path: '/format'
+      fullPath: '/format'
+      preLoaderRoute: typeof FormatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/highlights': {
+      id: '/highlights'
+      path: '/highlights'
+      fullPath: '/highlights'
+      preLoaderRoute: typeof HighlightsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hotel': {
@@ -184,6 +369,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/media': {
+      id: '/media'
+      path: '/media'
+      fullPath: '/media'
+      preLoaderRoute: typeof MediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nearest-pin': {
+      id: '/nearest-pin'
+      path: '/nearest-pin'
+      fullPath: '/nearest-pin'
+      preLoaderRoute: typeof NearestPinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pairings': {
       id: '/pairings'
       path: '/pairings'
@@ -198,11 +397,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RyderCupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stats': {
+      id: '/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof StatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/transport': {
       id: '/transport'
       path: '/transport'
       fullPath: '/transport'
       preLoaderRoute: typeof TransportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/': {
+      id: '/courses/'
+      path: '/courses'
+      fullPath: '/courses/'
+      preLoaderRoute: typeof CoursesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/$round': {
+      id: '/courses/$round'
+      path: '/courses/$round'
+      fullPath: '/courses/$round'
+      preLoaderRoute: typeof CoursesRoundRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/players/$name': {
@@ -217,14 +437,25 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuctionRoute: AuctionRoute,
+  AwardsRoute: AwardsRoute,
+  BombersRoute: BombersRoute,
+  FinesRoute: FinesRoute,
   FlightsRoute: FlightsRoute,
+  FormatRoute: FormatRoute,
+  HighlightsRoute: HighlightsRoute,
   HotelRoute: HotelRoute,
   LeaderboardRoute: LeaderboardRoute,
   MeRoute: MeRoute,
+  MediaRoute: MediaRoute,
+  NearestPinRoute: NearestPinRoute,
   PairingsRoute: PairingsRoute,
   RyderCupRoute: RyderCupRoute,
+  StatsRoute: StatsRoute,
   TransportRoute: TransportRoute,
+  CoursesRoundRoute: CoursesRoundRoute,
   PlayersNameRoute: PlayersNameRoute,
+  CoursesIndexRoute: CoursesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
