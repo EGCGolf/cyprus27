@@ -144,3 +144,76 @@ describe("Pictures", () => {
     expect(mediaUrl("https://example.com/a.jpg")).toBe("https://example.com/a.jpg");
   });
 });
+
+describe("Money tracker", () => {
+  it("charges everyone a fee, adds fines and auction stakes, and takes off what has been paid", () => {
+    const raw = base();
+    raw.Money = [
+      ["", "All", "Due", "Competition fee", "50"],
+      ["2027-04-01", "Ann", "Paid", "Bank transfer", "50"],
+      ["2027-04-01", "Dan", "Paid", "Cash", "30"],
+    ];
+    raw.Fines = [["2027-04-15", "1", "Dan", "Not on time", "5"]];
+    raw.Auction = [["1", "Ann", "60", "Bob, Cat, Dan", ""]];
+    const { money } = buildTour(raw);
+    expect(money.of("Ann")?.balance).toBe(0);
+    expect(money.of("Bob")?.balance).toBe(-70);
+    expect(money.of("Dan")?.due).toBe(50 + 5 + 20);
+    expect(money.of("Dan")?.balance).toBe(-45);
+    expect(money.held).toBe(80);
+    expect(money.toCollect).toBe(70 + 70 + 45);
+  });
+
+  it("pays the daily prizes once all cards are in, and level players share them", () => {
+    const raw = base();
+    raw.Scores = [
+      ["1", "Ann", "", "", "36", "", ""],
+      ["1", "Bob", "", "", "36", "", ""],
+      ["1", "Cat", "", "", "30", "", ""],
+      ["1", "Dan", "", "", "28", "", ""],
+    ];
+    raw.Prizes = [
+      ["Daily singles", "1st", "25"],
+      ["Daily singles", "2nd", "20"],
+      ["Daily singles", "3rd", "15"],
+    ];
+    const { money } = buildTour(raw);
+    expect(money.of("Ann")?.won).toBe(22.5);
+    expect(money.of("Bob")?.won).toBe(22.5);
+    expect(money.of("Cat")?.won).toBe(15);
+    expect(money.of("Dan")?.won).toBe(0);
+  });
+
+  it("has the losing captain pay each member of the winning team", () => {
+    const raw = base();
+    raw.Players[2] = ["Cat", "Lodge", "8", "", "", "Captain"];
+    raw.RyderCup = [["1", "1", "Fourball", "Ann, Bob", "Cat, Dan", "Highgate", ""]];
+    raw.Prizes = [["Team competition", "Each winning team member", "20"]];
+    const { money, summary } = buildTour(raw);
+    expect(summary.cupWinner).toBe("Highgate");
+    expect(money.of("Ann")?.won).toBe(20);
+    expect(money.of("Bob")?.won).toBe(20);
+    expect(money.of("Cat")?.due).toBe(40);
+    expect(money.of("Dan")?.balance).toBe(0);
+  });
+});
+
+describe("Itinerary", () => {
+  it("puts flights, coaches, rounds and events for a day in time order", () => {
+    const raw = base();
+    raw.Courses = [["1", "2027-04-15", "Course 1", "", "", "", "", "11:21"]];
+    raw.Flights = [
+      ["Ann", "Outbound", "LS1271", "Jet2", "Birmingham", "Paphos", "2027-04-14", "09:30", "16:15"],
+      ["Bob", "Outbound", "LS1271", "Jet2", "Birmingham", "Paphos", "2027-04-14", "09:30", "16:15"],
+    ];
+    raw.Transport = [["2027-04-15", "10:00", "Coach to Course 1", "Hotel lobby", ""]];
+    raw.Itinerary = [["15/04/2027", "19:30", "Dinner", "Harbour", ""]];
+    const { itinerary } = buildTour(raw);
+    expect(itinerary.map((e) => `${e.date} ${e.time} ${e.kind}`)).toEqual([
+      "2027-04-14 09:30 Flight",
+      "2027-04-15 10:00 Transport",
+      "2027-04-15 11:21 Golf",
+      "2027-04-15 19:30 Event",
+    ]);
+  });
+});

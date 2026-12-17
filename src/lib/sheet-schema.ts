@@ -22,6 +22,10 @@ export const TABS = {
   Photos: ["date", "gallery", "url", "caption", "uploaded_by"],
   Highlights: ["date", "round", "title", "story", "tag"],
   Awards: ["award", "winner", "reason"],
+  Itinerary: ["date", "time", "title", "location", "details"],
+  Rules: ["section", "rule"],
+  Checklist: ["category", "item", "notes"],
+  Money: ["date", "player", "type", "item", "amount"],
 } as const;
 
 export type TabName = keyof typeof TABS;

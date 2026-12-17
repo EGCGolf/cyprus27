@@ -149,6 +149,39 @@ export type Course = {
   notes: string;
 };
 
+export type ItineraryItem = {
+  date: string;
+  time: string;
+  title: string;
+  where: string;
+  details: string;
+  kind: "Flight" | "Transport" | "Golf" | "Event";
+};
+export type MoneyKind = "due" | "paid" | "won" | "paidOut";
+export type MoneyLine = { player: string; kind: MoneyKind; item: string; amount: number };
+
+/** Reads the "type" cell of the Money tab: Due, Paid, Won or Paid out. */
+export function moneyKind(value: string): MoneyKind | null {
+  const v = value.trim().toLowerCase();
+  if (/^(paid out|pay ?out|out)/.test(v)) return "paidOut";
+  if (/^(paid|pay|in)/.test(v)) return "paid";
+  if (/^(won|win|prize)/.test(v)) return "won";
+  if (/^(due|charge|owe|fee)/.test(v)) return "due";
+  return null;
+}
+
+/** Prize money per entry of a ranked table: players level on a position share the prizes for the places they fill. */
+export function sharedPrizes(positions: number[], prizeAt: (place: number) => number): number[] {
+  return positions.map((pos) => {
+    const level = positions.filter((p) => p === pos).length;
+    let pot = 0;
+    for (let place = pos; place < pos + level; place++) pot += prizeAt(place);
+    return pot / level;
+  });
+}
+
+const pennies = (n: number) => Math.round(n * 100) / 100;
+
 /** Ryder Cup points per side: win = 1, halved = ½ each, doubled in the final round. */
 export function cupPoints(matches: Match[]) {
   let highgate = 0;
@@ -484,6 +517,150 @@ export function buildTour(raw: RawTour) {
     };
   };
 
+  // ---- Itinerary: flights, coaches, rounds and the extra events in one timeline ----
+  const seenFlights = new Set<string>();
+  const itinerary: ItineraryItem[] = [
+    ...flights.flatMap((f) => {
+      const id = `${f.flight}|${f.date}`;
+      if (!f.date || seenFlights.has(id)) return [];
+      seenFlights.add(id);
+      return [{ date: f.date, time: f.departs, title: `Flight ${f.flight}`.trim(), where: [f.from, f.to].filter(Boolean).join(" → "), details: f.arrives ? `Arrives ${f.arrives}` : "", kind: "Flight" as const }];
+    }),
+    ...transport.map((t) => ({ date: t.date, time: t.time, title: t.title, where: t.pickup, details: t.details, kind: "Transport" as const })),
+    ...courses.map((c) => ({ date: c.date, time: c.firstTee, title: `Round ${c.round} · ${c.course}`, where: c.location, details: c.teamFormat, kind: "Golf" as const })),
+    ...rowsOf(raw, "Itinerary")
+      .filter((e) => e.title)
+      .map((e) => ({ date: isoDate(e.date), time: hhmm(e.time) || e.time, title: e.title, where: e.location, details: e.details, kind: "Event" as const })),
+  ]
+    .filter((e) => e.date)
+    .sort((a, b) => `${a.date} ${a.time || "99"}`.localeCompare(`${b.date} ${b.time || "99"}`));
+
+  const rules = rowsOf(raw, "Rules")
+    .filter((r) => r.rule)
+    .map((r) => ({ section: r.section || "General", rule: r.rule }));
+  const checklist = rowsOf(raw, "Checklist")
+    .filter((c) => c.item)
+    .map((c) => ({ category: c.category || "General", item: c.item, notes: c.notes }));
+
+  // ---- Money: what each player owes, has paid and has won -------------------
+  const moneyLines: MoneyLine[] = [];
+  for (const m of rowsOf(raw, "Money")) {
+    const kind = moneyKind(m.type);
+    const amount = num(m.amount);
+    if (!kind || amount === null) continue;
+    const everyone = /^(all|everyone|everybody|)$/i.test(m.player.trim());
+    for (const player of everyone ? players.map((p) => p.name) : [display(m.player)]) {
+      moneyLines.push({ player, kind, item: m.item || (kind === "paid" ? "Payment" : kind === "paidOut" ? "Paid out" : kind === "won" ? "Winnings" : "Charge"), amount });
+    }
+  }
+  for (const f of fines) moneyLines.push({ player: f.player, kind: "due", item: `Fine: ${f.reason}`, amount: f.amount });
+  for (const lot of lots) {
+    const share = lotShare(lot);
+    for (const bidder of lot.bidders) {
+      moneyLines.push({ player: bidder, kind: "due", item: `Auction: bought ${lot.player} (Round ${lot.round})`, amount: share.price });
+      if (share.payout) moneyLines.push({ player: bidder, kind: "won", item: `Auction: ${lot.player} paid out (Round ${lot.round})`, amount: share.payout });
+    }
+  }
+  const prizeNamed = (competition: string, place: RegExp) =>
+    prizes.find((p) => key(p.competition) === key(competition) && place.test(p.place))?.amount ?? 0;
+  // A day's prizes are paid once every card is in, or once a later round has started.
+  const roundComplete = (round: number) =>
+    playedRounds.includes(round) && (playedRounds.some((r) => r > round) || players.every((p) => perPlayer.get(p)?.[round] !== undefined));
+  for (const round of playedRounds.filter(roundComplete)) {
+    const rows = leaderboard.filter((r) => r.rounds[round] !== undefined);
+    const amounts = sharedPrizes(rows.map((r) => r.rounds[round]?.pos ?? 0), (place) => prizeFor("Daily singles", place) ?? 0);
+    rows.forEach((r, i) => {
+      const amount = amounts[i] ?? 0;
+      if (amount > 0) moneyLines.push({ player: r.player.name, kind: "won", item: `Round ${round} singles prize`, amount });
+    });
+    for (const [nine, label, place] of [["front9", "front 9", /front/i], ["back9", "back 9", /back/i]] as const) {
+      const winners = nineWinners(round, nine);
+      const amount = prizeNamed("Daily singles", place);
+      if (!winners || amount <= 0) continue;
+      for (const name of winners.names) moneyLines.push({ player: name, kind: "won", item: `Round ${round} best ${label}`, amount: amount / winners.names.length });
+    }
+  }
+  const scoringComplete = rounds.length > 0 && rounds.every(roundComplete);
+  const ranked = leaderboard.filter((r) => r.pos !== null);
+  const lastPos = Math.max(0, ...ranked.map((r) => r.pos ?? 0));
+  if (scoringComplete) {
+    const amounts = sharedPrizes(ranked.map((r) => r.pos ?? 0), (place) => prizeFor("Overall singles", place) ?? 0);
+    ranked.forEach((r, i) => {
+      const amount = amounts[i] ?? 0;
+      if (amount > 0) moneyLines.push({ player: r.player.name, kind: "won", item: "Overall singles prize", amount });
+    });
+    const last = ranked.filter((r) => r.pos === lastPos);
+    const lastPrize = prizeNamed("Overall singles", /last/i);
+    if (lastPrize > 0 && lastPos > 1) for (const r of last) moneyLines.push({ player: r.player.name, kind: "won", item: "Last place prize", amount: lastPrize / last.length });
+  }
+  const cupDecided = matches.length > 0 && cup.remaining === 0;
+  const cupWinner: Team | null = cupDecided && cup.highgate !== cup.lodge ? (cup.highgate > cup.lodge ? "Highgate" : "Lodge") : null;
+  if (cupWinner) {
+    // Each winning team member is paid by the losing captain.
+    const amount = prizes.find((p) => key(p.competition) === "team competition")?.amount ?? 0;
+    const winners = players.filter((p) => p.team === cupWinner);
+    const captain = players.find((p) => p.team !== cupWinner && /capt/i.test(p.role));
+    if (amount > 0 && captain) {
+      for (const p of winners) moneyLines.push({ player: p.name, kind: "won", item: "Winning team prize", amount });
+      moneyLines.push({ player: captain.name, kind: "due", item: "Losing captain pays the winning team", amount: amount * winners.length });
+    }
+  }
+  const moneyPlayers = players.map((player) => {
+    const lines = moneyLines.filter((l) => key(l.player) === key(player.name));
+    const sum = (kind: MoneyKind) => pennies(lines.filter((l) => l.kind === kind).reduce((t, l) => t + l.amount, 0));
+    const due = sum("due");
+    const paid = sum("paid");
+    const won = sum("won");
+    const paidOut = sum("paidOut");
+    // Below zero: the player still owes the kitty. Above zero: the kitty owes the player.
+    return { player, lines, due, paid, won, paidOut, balance: pennies(paid + won - due - paidOut) };
+  });
+  const moneyTotal = (pick: (m: (typeof moneyPlayers)[number]) => number) => pennies(moneyPlayers.reduce((t, m) => t + pick(m), 0));
+  const money = {
+    players: moneyPlayers,
+    due: moneyTotal((m) => m.due),
+    paid: moneyTotal((m) => m.paid),
+    won: moneyTotal((m) => m.won),
+    paidOut: moneyTotal((m) => m.paidOut),
+    /** Cash the organiser is holding right now. */
+    held: moneyTotal((m) => m.paid - m.paidOut),
+    toCollect: moneyTotal((m) => Math.max(0, -m.balance)),
+    toPayOut: moneyTotal((m) => Math.max(0, m.balance)),
+    of: (name: string) => moneyPlayers.find((m) => key(m.player.name) === key(name)) ?? null,
+  };
+
+  // ---- Tour summary ---------------------------------------------------------
+  const cards = leaderboard.flatMap((r) => Object.entries(r.rounds).map(([round, s]) => ({ name: r.player.name, round: Number(round), ...s })));
+  const topCard = (pick: (c: (typeof cards)[number]) => number | null) => {
+    const best = cards
+      .map((c) => ({ name: c.name, round: c.round, value: pick(c) }))
+      .filter((c): c is { name: string; round: number; value: number } => c.value !== null)
+      .sort((a, b) => b.value - a.value)[0];
+    return best ?? null;
+  };
+  const summary = {
+    /** True once every card is in and every match is decided. */
+    complete: scoringComplete && cupDecided,
+    scoringComplete,
+    cupDecided,
+    cupWinner,
+    champions: ranked.filter((r) => r.pos === 1),
+    woodenSpoon: scoringComplete && lastPos > 1 ? ranked.filter((r) => r.pos === lastPos) : [],
+    roundWinners: playedRounds.map((round) => {
+      const winners = leaderboard.filter((r) => r.rounds[round]?.pos === 1);
+      return { round, course: courses.find((c) => c.round === round)?.course ?? "", names: winners.map((r) => r.player.name), points: winners[0]?.rounds[round]?.points ?? 0 };
+    }),
+    bestRound: topCard((c) => c.points),
+    bestFront9: topCard((c) => c.front9),
+    bestBack9: topCard((c) => c.back9),
+    cupTop:
+      players
+        .map((p) => ({ name: p.name, record: cupRecord(p.name) }))
+        .filter((p) => p.record.played > 0)
+        .sort((a, b) => b.record.points - a.record.points)[0] ?? null,
+    topEarner: [...moneyPlayers].filter((m) => m.won > 0).sort((a, b) => b.won - a.won)[0] ?? null,
+  };
+
   return {
     raw,
     settings,
@@ -532,6 +709,11 @@ export function buildTour(raw: RawTour) {
     announcements,
     teamStats,
     playerStats,
+    itinerary,
+    rules,
+    checklist,
+    money,
+    summary,
   };
 }
 
