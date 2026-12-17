@@ -78,3 +78,11 @@ export function passcodeMatches(candidate: string): boolean {
 export function passcodeConfigured(): boolean {
   return Boolean(process.env["ADMIN_PASSCODE"]);
 }
+
+/** True when a Drive file id is used as a picture somewhere in the sheet (player photo, course image, gallery). */
+export async function sheetUsesFile(fileId: string): Promise<boolean> {
+  const json = (await call("/values:batchGet?ranges=Players!E2:E&ranges=Courses!J2:J&ranges=Photos!C2:C")) as {
+    valueRanges?: { values?: unknown[][] }[];
+  };
+  return (json.valueRanges ?? []).some((range) => (range.values ?? []).some((row) => String(row[0] ?? "").includes(fileId)));
+}

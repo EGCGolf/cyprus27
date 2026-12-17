@@ -5,7 +5,7 @@ import { Empty, PageTitle, Segmented } from "@/components/tour/bits";
 import { useTour } from "@/components/tour/tour-context";
 import { pageHead } from "@/lib/head";
 
-export const GALLERIES = ["Travel Day", "Round 1", "Round 2", "Round 3", "Round 4", "Awards Night", "Team Photos", "General Photos"] as const;
+const GALLERIES = ["Travel Day", "Round 1", "Round 2", "Round 3", "Round 4", "Awards Night", "Team Photos", "General Photos"] as const;
 
 export const Route = createFileRoute("/media")({
   head: () => pageHead("Photos", "The trip photo galleries: travel day, every round, awards night and team photos."),

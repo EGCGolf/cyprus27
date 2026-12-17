@@ -31,6 +31,12 @@ export function hhmm(value: string): string {
   return m ? `${(m[1] ?? "").padStart(2, "0")}:${m[2]}` : "";
 }
 
+/** Turns a pasted Google Drive link into an address the site can show; other links pass through. */
+export function mediaUrl(url: string): string {
+  const m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([A-Za-z0-9_-]{10,})/.exec(url);
+  return m ? `/api/photos/${m[1]}` : url.trim();
+}
+
 export const key = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
 export const splitNames = (value: string): string[] =>
   value
@@ -193,7 +199,7 @@ export function buildTour(raw: RawTour) {
       team: parseTeam(p.team) ?? "Highgate",
       handicap: num(p.handicap),
       room: p.room,
-      photoUrl: p.photo_url,
+      photoUrl: mediaUrl(p.photo_url),
       role: p.role,
     }));
   const byKey = new Map(players.map((p) => [key(p.name), p]));
@@ -211,7 +217,7 @@ export function buildTour(raw: RawTour) {
       tees: c.tees,
       firstTee: hhmm(c.first_tee) || c.first_tee,
       teamFormat: c.team_format,
-      imageUrl: c.image_url,
+      imageUrl: mediaUrl(c.image_url),
       mapUrl: c.map_url,
       notes: c.notes,
     }))
@@ -416,7 +422,7 @@ export function buildTour(raw: RawTour) {
   };
 
   // ---- Media, stories, awards --------------------------------------------
-  const photos = rowsOf(raw, "Photos").filter((p) => p.url).map((p) => ({ ...p, date: isoDate(p.date) }));
+  const photos = rowsOf(raw, "Photos").filter((p) => p.url).map((p) => ({ ...p, url: mediaUrl(p.url), date: isoDate(p.date) }));
   const highlights = rowsOf(raw, "Highlights")
     .filter((h) => h.title || h.story)
     .map((h) => ({ ...h, date: isoDate(h.date) }))

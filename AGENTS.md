@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The Google Sheet is the only data store (`src/lib/sheet-schema.ts` lists tabs and columns); no database. Why: the organiser must be able to edit everything in a spreadsheet.
+- The sheet holds raw entries only; every table, total and position is computed in `src/lib/tour-compute.ts` (pure, unit-tested). Why: no spreadsheet formulas to break.
+- Sheet and Drive are reached only from `*.server.ts` through the connector gateway; writes require the `ADMIN_PASSCODE` secret, checked in each server function. Why: the sheet and photo folder stay private.
+- `__root.tsx` loads the sheet once and shares it through `TourContext`; pages read `useTour()` instead of fetching. Why: one sheet read per visit and per minute, within Google's quota.
+- Photos are served via `/api/photos/$id`, which only returns images inside the tour's Drive folder. Why: the folder is never shared publicly.

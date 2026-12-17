@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuctionRouteImport } from './routes/auction'
 import { Route as AwardsRouteImport } from './routes/awards'
 import { Route as BombersRouteImport } from './routes/bombers'
@@ -29,10 +30,16 @@ import { Route as TransportRouteImport } from './routes/transport'
 import { Route as CoursesIndexRouteImport } from './routes/courses.index'
 import { Route as CoursesRoundRouteImport } from './routes/courses.$round'
 import { Route as PlayersNameRouteImport } from './routes/players.$name'
+import { Route as ApiPhotosIdRouteImport } from './routes/api/photos.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuctionRoute = AuctionRouteImport.update({
@@ -130,9 +137,15 @@ const PlayersNameRoute = PlayersNameRouteImport.update({
   path: '/players/$name',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPhotosIdRoute = ApiPhotosIdRouteImport.update({
+  id: '/api/photos/$id',
+  path: '/api/photos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auction': typeof AuctionRoute
   '/awards': typeof AwardsRoute
   '/bombers': typeof BombersRoute
@@ -152,9 +165,11 @@ export interface FileRoutesByFullPath {
   '/courses/$round': typeof CoursesRoundRoute
   '/players/$name': typeof PlayersNameRoute
   '/courses/': typeof CoursesIndexRoute
+  '/api/photos/$id': typeof ApiPhotosIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auction': typeof AuctionRoute
   '/awards': typeof AwardsRoute
   '/bombers': typeof BombersRoute
@@ -174,10 +189,12 @@ export interface FileRoutesByTo {
   '/courses/$round': typeof CoursesRoundRoute
   '/players/$name': typeof PlayersNameRoute
   '/courses': typeof CoursesIndexRoute
+  '/api/photos/$id': typeof ApiPhotosIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auction': typeof AuctionRoute
   '/awards': typeof AwardsRoute
   '/bombers': typeof BombersRoute
@@ -197,11 +214,13 @@ export interface FileRoutesById {
   '/courses/$round': typeof CoursesRoundRoute
   '/players/$name': typeof PlayersNameRoute
   '/courses/': typeof CoursesIndexRoute
+  '/api/photos/$id': typeof ApiPhotosIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/auction'
     | '/awards'
     | '/bombers'
@@ -221,9 +240,11 @@ export interface FileRouteTypes {
     | '/courses/$round'
     | '/players/$name'
     | '/courses/'
+    | '/api/photos/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/auction'
     | '/awards'
     | '/bombers'
@@ -243,9 +264,11 @@ export interface FileRouteTypes {
     | '/courses/$round'
     | '/players/$name'
     | '/courses'
+    | '/api/photos/$id'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/auction'
     | '/awards'
     | '/bombers'
@@ -265,10 +288,12 @@ export interface FileRouteTypes {
     | '/courses/$round'
     | '/players/$name'
     | '/courses/'
+    | '/api/photos/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   AuctionRoute: typeof AuctionRoute
   AwardsRoute: typeof AwardsRoute
   BombersRoute: typeof BombersRoute
@@ -288,6 +313,7 @@ export interface RootRouteChildren {
   CoursesRoundRoute: typeof CoursesRoundRoute
   PlayersNameRoute: typeof PlayersNameRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
+  ApiPhotosIdRoute: typeof ApiPhotosIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -297,6 +323,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auction': {
@@ -432,11 +465,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayersNameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/photos/$id': {
+      id: '/api/photos/$id'
+      path: '/api/photos/$id'
+      fullPath: '/api/photos/$id'
+      preLoaderRoute: typeof ApiPhotosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   AuctionRoute: AuctionRoute,
   AwardsRoute: AwardsRoute,
   BombersRoute: BombersRoute,
@@ -456,6 +497,7 @@ const rootRouteChildren: RootRouteChildren = {
   CoursesRoundRoute: CoursesRoundRoute,
   PlayersNameRoute: PlayersNameRoute,
   CoursesIndexRoute: CoursesIndexRoute,
+  ApiPhotosIdRoute: ApiPhotosIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

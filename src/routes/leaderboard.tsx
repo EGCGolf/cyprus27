@@ -99,15 +99,15 @@ function Leaderboard() {
               <thead className="bg-navy text-left text-navy-foreground">
                 <tr>
                   <Head k="pos" label="Pos" className="w-12 pl-3" />
-                  <th scope="col" className="w-8 px-1 py-2"><span className="sr-only">Movement</span></th>
+                  <th scope="col" className="w-7 px-0 py-2"><span className="sr-only">Movement</span></th>
                   <Head k="name" label="Player" />
                   {round === null
                     ? tour.playedRounds.map((r) => (
                         <th key={r} scope="col" className="hidden px-2 py-2 text-right font-display text-xs font-semibold uppercase tracking-widest sm:table-cell">R{r}</th>
                       ))
                     : null}
-                  {hasNines ? <th scope="col" className="px-2 py-2 text-right font-display text-xs font-semibold uppercase tracking-widest">F9</th> : null}
-                  {hasNines ? <th scope="col" className="px-2 py-2 text-right font-display text-xs font-semibold uppercase tracking-widest">B9</th> : null}
+                  {hasNines ? <th scope="col" className="hidden px-2 py-2 text-right sm:table-cell font-display text-xs font-semibold uppercase tracking-widest">F9</th> : null}
+                  {hasNines ? <th scope="col" className="hidden px-2 py-2 text-right sm:table-cell font-display text-xs font-semibold uppercase tracking-widest">B9</th> : null}
                   {hasGross ? <Head k="gross" label="Gross" className="text-right" /> : null}
                   {hasNet ? <Head k="net" label="Net" className="text-right" /> : null}
                   <Head k="points" label="Pts" className="pr-3 text-right" />
@@ -121,8 +121,8 @@ function Leaderboard() {
                       <span className={cn("absolute inset-y-0 left-0 w-1", row.player.team === "Highgate" ? "bg-highgate" : "bg-lodge")} />
                       {fmtPos(pos, tied(pos))}
                     </td>
-                    <td className="px-1"><Move n={move} /></td>
-                    <td className="max-w-0 px-2 py-2">
+                    <td className="px-0"><Move n={move} /></td>
+                    <td className="w-full max-w-0 px-2 py-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <PlayerLink name={row.player.name} />
                         <TeamTag team={row.player.team} className="hidden sm:inline-flex" />
@@ -133,8 +133,8 @@ function Leaderboard() {
                           <td key={r} className="tabular hidden px-2 text-right text-muted-foreground sm:table-cell">{row.rounds[r]?.points ?? "–"}</td>
                         ))
                       : null}
-                    {hasNines ? <td className="tabular px-2 text-right text-muted-foreground">{front9 ?? "–"}</td> : null}
-                    {hasNines ? <td className="tabular px-2 text-right text-muted-foreground">{back9 ?? "–"}</td> : null}
+                    {hasNines ? <td className="tabular hidden px-2 text-right text-muted-foreground sm:table-cell">{front9 ?? "–"}</td> : null}
+                    {hasNines ? <td className="tabular hidden px-2 text-right text-muted-foreground sm:table-cell">{back9 ?? "–"}</td> : null}
                     {hasGross ? <td className="tabular px-2 text-right">{gross ?? "–"}</td> : null}
                     {hasNet ? <td className="tabular px-2 text-right">{net ?? "–"}</td> : null}
                     <td className="tabular px-2 pr-3 text-right font-display text-2xl font-bold text-fairway">{points}</td>

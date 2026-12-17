@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyRaw } from "@/lib/sheet-schema";
-import { buildTour } from "@/lib/tour-compute";
+import { buildTour, mediaUrl } from "@/lib/tour-compute";
 
 function base() {
   const raw = emptyRaw();
@@ -133,5 +133,14 @@ describe("Fines", () => {
     ];
     const { fineTotals } = buildTour(raw);
     expect(fineTotals[0]).toEqual({ player: "Dan", total: 15, count: 2 });
+  });
+});
+
+describe("Pictures", () => {
+  it("shows a pasted Google Drive link through the site", () => {
+    expect(mediaUrl("https://drive.google.com/file/d/17_e6CCoHFXy3aTodrYkyzT7cAagaOxk4/view?usp=drive_link")).toBe(
+      "/api/photos/17_e6CCoHFXy3aTodrYkyzT7cAagaOxk4",
+    );
+    expect(mediaUrl("https://example.com/a.jpg")).toBe("https://example.com/a.jpg");
   });
 });

@@ -20,7 +20,7 @@ function Fines() {
   return (
     <div className="space-y-4">
       <PageTitle kicker="The fines board" title="Wall of Shame">
-        {tour.tourJudge ? `Tour Judge: ${tour.tourJudge}. ` : ""}The Judge's decision is final. Appeals double the fine.
+        {tour.tourJudge ? `Tour Judge: ${tour.tourJudge}. ` : ""}The Judge's decision is final.
       </PageTitle>
       <div className="grid grid-cols-2 gap-3">
         <StatTile tone="gold" label="Kitty" value={money(total)} sub={`${tour.fines.length} offence${tour.fines.length === 1 ? "" : "s"}`} />
