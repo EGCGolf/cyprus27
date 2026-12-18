@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { TABS, TAB_NAMES, type TabName } from "@/lib/sheet-schema";
 import { addPhoto } from "@/lib/tour.functions";
-import { key, num } from "@/lib/tour-compute";
+import { fmtMoney, key, num } from "@/lib/tour-compute";
 import { cn } from "@/lib/utils";
 import type { AdminWrites } from "./use-admin";
 
@@ -269,6 +269,63 @@ export function AuctionForm({ admin }: { admin: AdminWrites }) {
             <Button variant="secondary" onClick={savePayouts} disabled={admin.busy} className="mt-3 h-11 w-full">Save payouts</Button>
           </div>
         ) : null}
+      </div>
+    </Panel>
+  );
+}
+
+// ---- Money: payments in, payouts and extra charges --------------------------
+const MONEY_TYPES = [
+  { value: "Paid", label: "Paid in", hint: "The player has paid you" },
+  { value: "Paid out", label: "Paid out", hint: "You have paid the player" },
+  { value: "Due", label: "Charge", hint: "The player owes this" },
+  { value: "Won", label: "Winnings", hint: "Extra winnings owed to the player" },
+] as const;
+
+export function MoneyForm({ admin }: { admin: AdminWrites }) {
+  const tour = useTour();
+  const [type, setType] = useState<(typeof MONEY_TYPES)[number]["value"]>("Paid");
+  const [player, setPlayer] = useState("");
+  const [item, setItem] = useState("");
+  const [amount, setAmount] = useState("");
+  const account = player && player !== "All" ? tour.money.of(player) : null;
+  const submit = async () => {
+    const ok = await admin.addRows("Money", [[today(), player, type, item, amount]], `${MONEY_TYPES.find((t) => t.value === type)?.label} recorded`);
+    if (ok) {
+      setPlayer("");
+      setItem("");
+      setAmount("");
+    }
+  };
+  return (
+    <Panel title="Money">
+      <div className="space-y-3">
+        <Segmented label="Type" value={type} onChange={setType} options={MONEY_TYPES.map((t) => ({ value: t.value, label: t.label }))} />
+        <p className="text-sm text-muted-foreground">{MONEY_TYPES.find((t) => t.value === type)?.hint}. Fines, auction stakes and prize money are added automatically.</p>
+        <Field label="Player">
+          <select aria-label="Money player" value={player} onChange={(e) => setPlayer(e.target.value)} className={selectClass}>
+            <option value="">Choose player…</option>
+            {type === "Due" ? <option value="All">Everyone</option> : null}
+            {tour.players.map((p) => (
+              <option key={p.name} value={p.name}>{p.name}</option>
+            ))}
+          </select>
+        </Field>
+        {account ? (
+          <p className="text-sm">
+            {account.balance < 0 ? `Owes ${fmtMoney(-account.balance, tour.currency)}` : account.balance > 0 ? `Is owed ${fmtMoney(account.balance, tour.currency)}` : "All square"}
+            {account.balance !== 0 ? (
+              <button type="button" className="ml-2 font-medium text-fairway underline-offset-4 hover:underline" onClick={() => { setType(account.balance < 0 ? "Paid" : "Paid out"); setAmount(String(Math.abs(account.balance))); }}>
+                Use this amount
+              </button>
+            ) : null}
+          </p>
+        ) : null}
+        <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
+          <Field label="What for (optional)"><Input aria-label="What for" value={item} onChange={(e) => setItem(e.target.value)} placeholder="Competition fee, cash, lost balls…" className="h-10" /></Field>
+          <Field label="Amount"><Input aria-label="Money amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-10" /></Field>
+        </div>
+        <Button onClick={submit} disabled={admin.busy || !player || (num(amount) ?? 0) <= 0} className="h-11 w-full">Save</Button>
       </div>
     </Panel>
   );

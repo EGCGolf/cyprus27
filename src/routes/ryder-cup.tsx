@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CupScore, Empty, PageTitle, Panel, StatTile } from "@/components/tour/bits";
 import { MatchCard } from "@/components/tour/match-card";
+import { ShareButton } from "@/components/tour/share-button";
 import { useTour } from "@/components/tour/tour-context";
+import { cupCard, cupText, matchesCard, matchesText } from "@/lib/share-texts";
 import { pageHead } from "@/lib/head";
 import { fmtDate, fmtPoints } from "@/lib/tour-compute";
 
@@ -19,6 +21,7 @@ function RyderCup() {
         A win is 1 point and a draw ½. On the final day every singles match counts double: 2 for a win, 1 for a draw.
       </PageTitle>
       <CupScore />
+      {tour.matches.length > 0 ? <ShareButton card={() => cupCard(tour)} text={() => cupText(tour)} label="Share the score to WhatsApp" className="h-11 w-full sm:w-auto" /> : null}
 
       <Panel title="Points by day" flush>
         <table className="w-full text-sm">
@@ -76,6 +79,9 @@ function RyderCup() {
                 <MatchCard key={`${m.round}-${m.match}`} match={m} />
               ))}
             </div>
+            {remaining < matches.length ? (
+              <ShareButton card={() => matchesCard(tour, round)} text={() => matchesText(tour, round)} label={`Share Round ${round} results`} className="mt-3 h-10 w-full sm:w-auto" />
+            ) : null}
           </Panel>
         );
       })}

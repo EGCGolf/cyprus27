@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDownUp } from "lucide-react";
 import { useState } from "react";
 import { Empty, Move, PageTitle, Panel, PlayerLink, Segmented, TeamTag } from "@/components/tour/bits";
+import { ShareButton } from "@/components/tour/share-button";
 import { useMe, useTour } from "@/components/tour/tour-context";
+import { boardCard, boardText } from "@/lib/share-texts";
 import { pageHead } from "@/lib/head";
 import { fmtMoney, fmtPos } from "@/lib/tour-compute";
 import { cn } from "@/lib/utils";
@@ -89,6 +91,8 @@ function Leaderboard() {
         onChange={(next) => void navigate({ to: ".", search: (prev) => ({ ...prev, team: next }), replace: true })}
         options={[{ value: "all", label: "All players" }, { value: "Highgate", label: "Highgate" }, { value: "Lodge", label: "Lodge" }]}
       />
+
+      {rows.length > 0 ? <ShareButton card={() => boardCard(tour, round)} text={() => boardText(tour, round)} className="h-11 w-full sm:w-auto" /> : null}
 
       {shown.length === 0 ? (
         <Empty>{round === null ? "No scores yet." : `No scores yet for Round ${round}.`}</Empty>

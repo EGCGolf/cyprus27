@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, LockKeyhole } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AnnouncementForm, AuctionForm, CompetitionForm, FineForm, HighlightForm, MatchesForm, PhotoForm, ScoresForm, TabEditor } from "@/components/admin/forms";
+import { AnnouncementForm, AuctionForm, CompetitionForm, FineForm, HighlightForm, MatchesForm, MoneyForm, PhotoForm, ScoresForm, TabEditor } from "@/components/admin/forms";
 import { storePasscode, storedPasscode, useAdminWrites } from "@/components/admin/use-admin";
 import { PageTitle, Panel, Segmented } from "@/components/tour/bits";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
-const SECTIONS = ["Scores", "Matches", "Competitions", "Fines", "Auction", "Media", "Everything"] as const;
+const SECTIONS = ["Scores", "Matches", "Competitions", "Fines", "Auction", "Money", "Media", "Everything"] as const;
 type Section = (typeof SECTIONS)[number];
 
 function Admin() {
@@ -80,6 +80,7 @@ function Admin() {
       {section === "Competitions" ? <CompetitionForm admin={admin} /> : null}
       {section === "Fines" ? <FineForm admin={admin} /> : null}
       {section === "Auction" ? <AuctionForm admin={admin} /> : null}
+      {section === "Money" ? <MoneyForm admin={admin} /> : null}
       {section === "Media" ? (
         <>
           <PhotoForm admin={admin} passcode={passcode} />

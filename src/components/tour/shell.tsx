@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Ellipsis, Home, ListOrdered, Swords, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -55,6 +55,9 @@ function MoreMenu({ children }: { children: ReactNode }) {
 export function Shell({ children, banner }: { children: ReactNode; banner?: string }) {
   const tour = useTour();
   const me = useMe();
+  const { pathname } = useLocation();
+  // The big screen view fills the whole display, without the header or tab bar.
+  if (pathname === "/screen") return <>{children}</>;
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 bg-broadcast text-navy-foreground shadow-md">

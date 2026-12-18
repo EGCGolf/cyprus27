@@ -14,16 +14,20 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuctionRouteImport } from './routes/auction'
 import { Route as AwardsRouteImport } from './routes/awards'
 import { Route as BombersRouteImport } from './routes/bombers'
+import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as FinesRouteImport } from './routes/fines'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as FormatRouteImport } from './routes/format'
 import { Route as HighlightsRouteImport } from './routes/highlights'
 import { Route as HotelRouteImport } from './routes/hotel'
+import { Route as ItineraryRouteImport } from './routes/itinerary'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as MeRouteImport } from './routes/me'
 import { Route as MediaRouteImport } from './routes/media'
+import { Route as MoneyRouteImport } from './routes/money'
 import { Route as NearestPinRouteImport } from './routes/nearest-pin'
 import { Route as PairingsRouteImport } from './routes/pairings'
+import { Route as RulesRouteImport } from './routes/rules'
 import { Route as RyderCupRouteImport } from './routes/ryder-cup'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as TransportRouteImport } from './routes/transport'
@@ -57,6 +61,11 @@ const BombersRoute = BombersRouteImport.update({
   path: '/bombers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChecklistRoute = ChecklistRouteImport.update({
+  id: '/checklist',
+  path: '/checklist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FinesRoute = FinesRouteImport.update({
   id: '/fines',
   path: '/fines',
@@ -82,6 +91,11 @@ const HotelRoute = HotelRouteImport.update({
   path: '/hotel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ItineraryRoute = ItineraryRouteImport.update({
+  id: '/itinerary',
+  path: '/itinerary',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LeaderboardRoute = LeaderboardRouteImport.update({
   id: '/leaderboard',
   path: '/leaderboard',
@@ -97,6 +111,11 @@ const MediaRoute = MediaRouteImport.update({
   path: '/media',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MoneyRoute = MoneyRouteImport.update({
+  id: '/money',
+  path: '/money',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NearestPinRoute = NearestPinRouteImport.update({
   id: '/nearest-pin',
   path: '/nearest-pin',
@@ -105,6 +124,11 @@ const NearestPinRoute = NearestPinRouteImport.update({
 const PairingsRoute = PairingsRouteImport.update({
   id: '/pairings',
   path: '/pairings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RulesRoute = RulesRouteImport.update({
+  id: '/rules',
+  path: '/rules',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RyderCupRoute = RyderCupRouteImport.update({
@@ -149,16 +173,20 @@ export interface FileRoutesByFullPath {
   '/auction': typeof AuctionRoute
   '/awards': typeof AwardsRoute
   '/bombers': typeof BombersRoute
+  '/checklist': typeof ChecklistRoute
   '/fines': typeof FinesRoute
   '/flights': typeof FlightsRoute
   '/format': typeof FormatRoute
   '/highlights': typeof HighlightsRoute
   '/hotel': typeof HotelRoute
+  '/itinerary': typeof ItineraryRoute
   '/leaderboard': typeof LeaderboardRoute
   '/me': typeof MeRoute
   '/media': typeof MediaRoute
+  '/money': typeof MoneyRoute
   '/nearest-pin': typeof NearestPinRoute
   '/pairings': typeof PairingsRoute
+  '/rules': typeof RulesRoute
   '/ryder-cup': typeof RyderCupRoute
   '/stats': typeof StatsRoute
   '/transport': typeof TransportRoute
@@ -173,16 +201,20 @@ export interface FileRoutesByTo {
   '/auction': typeof AuctionRoute
   '/awards': typeof AwardsRoute
   '/bombers': typeof BombersRoute
+  '/checklist': typeof ChecklistRoute
   '/fines': typeof FinesRoute
   '/flights': typeof FlightsRoute
   '/format': typeof FormatRoute
   '/highlights': typeof HighlightsRoute
   '/hotel': typeof HotelRoute
+  '/itinerary': typeof ItineraryRoute
   '/leaderboard': typeof LeaderboardRoute
   '/me': typeof MeRoute
   '/media': typeof MediaRoute
+  '/money': typeof MoneyRoute
   '/nearest-pin': typeof NearestPinRoute
   '/pairings': typeof PairingsRoute
+  '/rules': typeof RulesRoute
   '/ryder-cup': typeof RyderCupRoute
   '/stats': typeof StatsRoute
   '/transport': typeof TransportRoute
@@ -198,16 +230,20 @@ export interface FileRoutesById {
   '/auction': typeof AuctionRoute
   '/awards': typeof AwardsRoute
   '/bombers': typeof BombersRoute
+  '/checklist': typeof ChecklistRoute
   '/fines': typeof FinesRoute
   '/flights': typeof FlightsRoute
   '/format': typeof FormatRoute
   '/highlights': typeof HighlightsRoute
   '/hotel': typeof HotelRoute
+  '/itinerary': typeof ItineraryRoute
   '/leaderboard': typeof LeaderboardRoute
   '/me': typeof MeRoute
   '/media': typeof MediaRoute
+  '/money': typeof MoneyRoute
   '/nearest-pin': typeof NearestPinRoute
   '/pairings': typeof PairingsRoute
+  '/rules': typeof RulesRoute
   '/ryder-cup': typeof RyderCupRoute
   '/stats': typeof StatsRoute
   '/transport': typeof TransportRoute
@@ -224,16 +260,20 @@ export interface FileRouteTypes {
     | '/auction'
     | '/awards'
     | '/bombers'
+    | '/checklist'
     | '/fines'
     | '/flights'
     | '/format'
     | '/highlights'
     | '/hotel'
+    | '/itinerary'
     | '/leaderboard'
     | '/me'
     | '/media'
+    | '/money'
     | '/nearest-pin'
     | '/pairings'
+    | '/rules'
     | '/ryder-cup'
     | '/stats'
     | '/transport'
@@ -248,16 +288,20 @@ export interface FileRouteTypes {
     | '/auction'
     | '/awards'
     | '/bombers'
+    | '/checklist'
     | '/fines'
     | '/flights'
     | '/format'
     | '/highlights'
     | '/hotel'
+    | '/itinerary'
     | '/leaderboard'
     | '/me'
     | '/media'
+    | '/money'
     | '/nearest-pin'
     | '/pairings'
+    | '/rules'
     | '/ryder-cup'
     | '/stats'
     | '/transport'
@@ -272,16 +316,20 @@ export interface FileRouteTypes {
     | '/auction'
     | '/awards'
     | '/bombers'
+    | '/checklist'
     | '/fines'
     | '/flights'
     | '/format'
     | '/highlights'
     | '/hotel'
+    | '/itinerary'
     | '/leaderboard'
     | '/me'
     | '/media'
+    | '/money'
     | '/nearest-pin'
     | '/pairings'
+    | '/rules'
     | '/ryder-cup'
     | '/stats'
     | '/transport'
@@ -297,16 +345,20 @@ export interface RootRouteChildren {
   AuctionRoute: typeof AuctionRoute
   AwardsRoute: typeof AwardsRoute
   BombersRoute: typeof BombersRoute
+  ChecklistRoute: typeof ChecklistRoute
   FinesRoute: typeof FinesRoute
   FlightsRoute: typeof FlightsRoute
   FormatRoute: typeof FormatRoute
   HighlightsRoute: typeof HighlightsRoute
   HotelRoute: typeof HotelRoute
+  ItineraryRoute: typeof ItineraryRoute
   LeaderboardRoute: typeof LeaderboardRoute
   MeRoute: typeof MeRoute
   MediaRoute: typeof MediaRoute
+  MoneyRoute: typeof MoneyRoute
   NearestPinRoute: typeof NearestPinRoute
   PairingsRoute: typeof PairingsRoute
+  RulesRoute: typeof RulesRoute
   RyderCupRoute: typeof RyderCupRoute
   StatsRoute: typeof StatsRoute
   TransportRoute: typeof TransportRoute
@@ -353,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BombersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checklist': {
+      id: '/checklist'
+      path: '/checklist'
+      fullPath: '/checklist'
+      preLoaderRoute: typeof ChecklistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fines': {
       id: '/fines'
       path: '/fines'
@@ -388,6 +447,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HotelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/itinerary': {
+      id: '/itinerary'
+      path: '/itinerary'
+      fullPath: '/itinerary'
+      preLoaderRoute: typeof ItineraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/leaderboard': {
       id: '/leaderboard'
       path: '/leaderboard'
@@ -409,6 +475,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/money': {
+      id: '/money'
+      path: '/money'
+      fullPath: '/money'
+      preLoaderRoute: typeof MoneyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/nearest-pin': {
       id: '/nearest-pin'
       path: '/nearest-pin'
@@ -421,6 +494,13 @@ declare module '@tanstack/react-router' {
       path: '/pairings'
       fullPath: '/pairings'
       preLoaderRoute: typeof PairingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rules': {
+      id: '/rules'
+      path: '/rules'
+      fullPath: '/rules'
+      preLoaderRoute: typeof RulesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ryder-cup': {
@@ -481,16 +561,20 @@ const rootRouteChildren: RootRouteChildren = {
   AuctionRoute: AuctionRoute,
   AwardsRoute: AwardsRoute,
   BombersRoute: BombersRoute,
+  ChecklistRoute: ChecklistRoute,
   FinesRoute: FinesRoute,
   FlightsRoute: FlightsRoute,
   FormatRoute: FormatRoute,
   HighlightsRoute: HighlightsRoute,
   HotelRoute: HotelRoute,
+  ItineraryRoute: ItineraryRoute,
   LeaderboardRoute: LeaderboardRoute,
   MeRoute: MeRoute,
   MediaRoute: MediaRoute,
+  MoneyRoute: MoneyRoute,
   NearestPinRoute: NearestPinRoute,
   PairingsRoute: PairingsRoute,
+  RulesRoute: RulesRoute,
   RyderCupRoute: RyderCupRoute,
   StatsRoute: StatsRoute,
   TransportRoute: TransportRoute,
