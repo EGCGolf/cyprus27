@@ -7,3 +7,6 @@
 - [ ] Bring in the Excel format spreadsheet — waits on the user sending it
 - [ ] Hotel name, address, phone numbers, coach times, handicaps, rooms, course par/yardage — waits on the user's real details
 - [ ] Clear the example scores, matches, fines, auction and highlights before sharing the site
+- [x] Tour summary, WhatsApp sharing, rules, checklist, money tracker, itinerary and big screen view
+- [ ] Rules, checklist items and dinner times in the new spreadsheet tabs are examples — waits on the user's real details
+- [ ] Record who has already paid the £50 fee (Organiser → Money) — waits on the organiser

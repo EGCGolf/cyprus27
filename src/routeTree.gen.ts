@@ -29,7 +29,9 @@ import { Route as NearestPinRouteImport } from './routes/nearest-pin'
 import { Route as PairingsRouteImport } from './routes/pairings'
 import { Route as RulesRouteImport } from './routes/rules'
 import { Route as RyderCupRouteImport } from './routes/ryder-cup'
+import { Route as ScreenRouteImport } from './routes/screen'
 import { Route as StatsRouteImport } from './routes/stats'
+import { Route as SummaryRouteImport } from './routes/summary'
 import { Route as TransportRouteImport } from './routes/transport'
 import { Route as CoursesIndexRouteImport } from './routes/courses.index'
 import { Route as CoursesRoundRouteImport } from './routes/courses.$round'
@@ -136,9 +138,19 @@ const RyderCupRoute = RyderCupRouteImport.update({
   path: '/ryder-cup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScreenRoute = ScreenRouteImport.update({
+  id: '/screen',
+  path: '/screen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatsRoute = StatsRouteImport.update({
   id: '/stats',
   path: '/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SummaryRoute = SummaryRouteImport.update({
+  id: '/summary',
+  path: '/summary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TransportRoute = TransportRouteImport.update({
@@ -188,7 +200,9 @@ export interface FileRoutesByFullPath {
   '/pairings': typeof PairingsRoute
   '/rules': typeof RulesRoute
   '/ryder-cup': typeof RyderCupRoute
+  '/screen': typeof ScreenRoute
   '/stats': typeof StatsRoute
+  '/summary': typeof SummaryRoute
   '/transport': typeof TransportRoute
   '/courses/$round': typeof CoursesRoundRoute
   '/players/$name': typeof PlayersNameRoute
@@ -216,7 +230,9 @@ export interface FileRoutesByTo {
   '/pairings': typeof PairingsRoute
   '/rules': typeof RulesRoute
   '/ryder-cup': typeof RyderCupRoute
+  '/screen': typeof ScreenRoute
   '/stats': typeof StatsRoute
+  '/summary': typeof SummaryRoute
   '/transport': typeof TransportRoute
   '/courses/$round': typeof CoursesRoundRoute
   '/players/$name': typeof PlayersNameRoute
@@ -245,7 +261,9 @@ export interface FileRoutesById {
   '/pairings': typeof PairingsRoute
   '/rules': typeof RulesRoute
   '/ryder-cup': typeof RyderCupRoute
+  '/screen': typeof ScreenRoute
   '/stats': typeof StatsRoute
+  '/summary': typeof SummaryRoute
   '/transport': typeof TransportRoute
   '/courses/$round': typeof CoursesRoundRoute
   '/players/$name': typeof PlayersNameRoute
@@ -275,7 +293,9 @@ export interface FileRouteTypes {
     | '/pairings'
     | '/rules'
     | '/ryder-cup'
+    | '/screen'
     | '/stats'
+    | '/summary'
     | '/transport'
     | '/courses/$round'
     | '/players/$name'
@@ -303,7 +323,9 @@ export interface FileRouteTypes {
     | '/pairings'
     | '/rules'
     | '/ryder-cup'
+    | '/screen'
     | '/stats'
+    | '/summary'
     | '/transport'
     | '/courses/$round'
     | '/players/$name'
@@ -331,7 +353,9 @@ export interface FileRouteTypes {
     | '/pairings'
     | '/rules'
     | '/ryder-cup'
+    | '/screen'
     | '/stats'
+    | '/summary'
     | '/transport'
     | '/courses/$round'
     | '/players/$name'
@@ -360,7 +384,9 @@ export interface RootRouteChildren {
   PairingsRoute: typeof PairingsRoute
   RulesRoute: typeof RulesRoute
   RyderCupRoute: typeof RyderCupRoute
+  ScreenRoute: typeof ScreenRoute
   StatsRoute: typeof StatsRoute
+  SummaryRoute: typeof SummaryRoute
   TransportRoute: typeof TransportRoute
   CoursesRoundRoute: typeof CoursesRoundRoute
   PlayersNameRoute: typeof PlayersNameRoute
@@ -510,11 +536,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RyderCupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/screen': {
+      id: '/screen'
+      path: '/screen'
+      fullPath: '/screen'
+      preLoaderRoute: typeof ScreenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stats': {
       id: '/stats'
       path: '/stats'
       fullPath: '/stats'
       preLoaderRoute: typeof StatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/summary': {
+      id: '/summary'
+      path: '/summary'
+      fullPath: '/summary'
+      preLoaderRoute: typeof SummaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/transport': {
@@ -576,7 +616,9 @@ const rootRouteChildren: RootRouteChildren = {
   PairingsRoute: PairingsRoute,
   RulesRoute: RulesRoute,
   RyderCupRoute: RyderCupRoute,
+  ScreenRoute: ScreenRoute,
   StatsRoute: StatsRoute,
+  SummaryRoute: SummaryRoute,
   TransportRoute: TransportRoute,
   CoursesRoundRoute: CoursesRoundRoute,
   PlayersNameRoute: PlayersNameRoute,
